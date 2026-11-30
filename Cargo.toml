@@ -100,7 +100,7 @@ libc = { version = "0.2.191", optional = true }
 jsonschema = { version = "0.61", default-features = false }
 pretty_assertions = "1.4"
 # ~keep only tests/uncomment_integration.rs parses YAML; keep it out of the shipped binary.
-saphyr = "0.3.4"
+saphyr = "0.4.1"
 tempfile = "3.27.0"
 
 # Release builds favour runtime speed (default opt-level 3, fat LTO, one codegen unit) and drop symbol
