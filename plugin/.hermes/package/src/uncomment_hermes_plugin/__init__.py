@@ -8,5 +8,5 @@
 from . import hermes
 from .hermes import register
 
-__version__ = "3.12.2"
+__version__ = "3.12.3"
 __all__ = ["hermes", "register"]
