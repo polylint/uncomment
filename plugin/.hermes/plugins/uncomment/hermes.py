@@ -1,6 +1,6 @@
 # AI-RULEZ :: GENERATED FILE — DO NOT EDIT
 # Content-Hash: blake3:f0861e3a09f285cd65f5c91452dbe9269b3364f36d138b56dab9f1e5f972ba27
-# Source-Hash: blake3:46b07e823b1cbe40bc5f72e526f4791be72373fe26c0678ceb84605506ee40e5
+# Source-Hash: blake3:29d016be82d1b36184cbb2a0fa1645b7baed8f2a1ab922dcada7fb9ed4c5f7af
 # Schema-Version: v1
 
 """Register the bundled read-only skill with Hermes Agent."""
