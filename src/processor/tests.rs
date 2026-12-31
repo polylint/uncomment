@@ -1287,6 +1287,24 @@ fn removing_a_comment_never_merges_the_tokens_around_it() {
         // A comment that spans lines ends a statement in JavaScript, but not a macro in C.
         (LanguageConfig::javascript(), "return/* a\n b */x\n", "return\nx\n"),
         (LanguageConfig::javascript(), "let/* a */x\n", "let x\n"),
+        (LanguageConfig::javascript(), "return /* a\n b */ x\n", "return \n x\n"),
+        (
+            LanguageConfig::javascript(),
+            "a()\t/* a\n b */\tb()\n",
+            "a()\t\n\tb()\n",
+        ),
+        (LanguageConfig::javascript(), "a() /* a */ b\n", "a()  b\n"),
+        // Kotlin's lexer hides the line break inside a block comment.
+        (
+            LanguageConfig::kotlin(),
+            "fun f(x: Int): Int { return x/* a\n b */+ 1 }\n",
+            "fun f(x: Int): Int { return x+ 1 }\n",
+        ),
+        (
+            LanguageConfig::kotlin(),
+            "fun f(): Int { return/* a\n b */42 }\n",
+            "fun f(): Int { return 42 }\n",
+        ),
         (LanguageConfig::lua(), "x = t[--[[c]][[k]]]\n", "x = t[ [[k]]]\n"),
         (
             LanguageConfig::css(),
@@ -1359,6 +1377,31 @@ fn the_diff_shows_the_space_written_for_a_comment() {
         outcome.content
     );
     assert_eq!(outcome.content, "a b;  e;\n");
+}
+
+#[test]
+fn a_line_break_written_between_blanks_keeps_edits_and_diff_offsets_right() {
+    let source = "a() /* 1\n 2 */ b(); let/* c */x;\nc()\t/* 3\n 4 */\td(); let/* e */y;\n";
+    let path = std::path::Path::new("sample.js");
+    let mut processor = Processor::new();
+    let removals = processor
+        .plan_removals(source, path, &default_resolved_config())
+        .expect("plan removals");
+    assert_eq!(removals.len(), 4);
+    let edits = processor.removal_edits(source, path, &removals).expect("edits");
+    let output = crate::edit::apply_edits(source, edits).expect("apply edits");
+    assert_eq!(output, "a() \n b(); let x;\nc()\t\n\td(); let y;\n");
+
+    let outcome = processor
+        .process_content_with_config(source, &LanguageConfig::javascript(), &default_resolved_config())
+        .expect("processing source");
+    assert_eq!(outcome.content, output);
+    let merged = merge_ranges(&outcome.removed_ranges);
+    let separated = separated_cuts(source, &outcome.content, &merged);
+    assert_eq!(
+        cut_ranges(source, 0, source.len(), &merged, &separated),
+        "a()  b(); let x;\nc()\t\td(); let y;\n"
+    );
 }
 
 #[test]

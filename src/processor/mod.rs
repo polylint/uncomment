@@ -1108,8 +1108,9 @@ fn merge_ranges(ranges: &[(usize, usize)]) -> Vec<(usize, usize)> {
 
 /// The ends of the `merged` ranges that `processed` replaced with a space instead of nothing.
 ///
-/// Unambiguous, because a separator is only ever written in front of a character that is not
-/// whitespace. A line break is left out: the diff already shows what follows it on its own line.
+/// Unambiguous, because a space is only ever written in front of a character that is not whitespace,
+/// and a line break never in front of another one. A line break is counted but left out of the
+/// result: the diff already shows what follows it on its own line.
 fn separated_cuts(content: &str, processed: &str, merged: &[(usize, usize)]) -> Vec<usize> {
     let mut separated = Vec::new();
     let mut removed = 0;
@@ -1117,15 +1118,15 @@ fn separated_cuts(content: &str, processed: &str, merged: &[(usize, usize)]) -> 
     for &(start, end) in merged {
         let written = processed.as_bytes().get(start - removed + inserted);
         removed += end - start;
-        if content.as_bytes().get(end).is_none_or(u8::is_ascii_whitespace) {
+        let Some(following) = content.as_bytes().get(end) else {
             continue;
-        }
+        };
         match written {
-            Some(b' ') => {
+            Some(b' ') if !following.is_ascii_whitespace() => {
                 separated.push(end);
                 inserted += 1;
             }
-            Some(b'\n') => inserted += 1,
+            Some(b'\n') if *following != b'\n' => inserted += 1,
             _ => {}
         }
     }
