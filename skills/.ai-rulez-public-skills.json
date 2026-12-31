@@ -2,9 +2,9 @@
   "source": "plugin/skills",
   "skill_count": 1,
   "files": {
-    "uncomment/SKILL.md": "72c4ed0e7108c27fadad428b4f8df001bb1de551142c55fab9c26242691dfff1",
-    "uncomment/index.md": "f994ec5ab1428207ba6bd0142f638ba4417a3ecc5005ad86964038bf4ba7dc85",
-    "uncomment/references/configuration.md": "ab126aea7a001e4ceaa04fe9520f03ec32fdf69a3adf6828f9f009ae544c0cb7",
-    "uncomment/references/library.md": "70a3b051313167008f11d78c0d6551bbece17ca8c1b43567250c5e00441d2997"
+    "uncomment/SKILL.md": "fcb1d8a14c38f390967a5dfcc3e3c8d656b37c9d77512353c2712ad5b919030e",
+    "uncomment/index.md": "c09a6736ae0344306c555203be7a83af3d6fe25b4b4aa026cb88a1d66c2d7b08",
+    "uncomment/references/configuration.md": "2b0c87e4c684162ecdb753e1c9ef06e12cae77fde82bf3ea556dd586c8a823d9",
+    "uncomment/references/library.md": "c263ae1f6acc28759a5d92ee2115e1492dee80799518885777d7cbd29f1046cf"
   }
 }
