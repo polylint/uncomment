@@ -1,6 +1,6 @@
 {
   "schema_version": "v1",
-  "source_hash": "blake3:456fb9265531fafc532aa584b70eed59d0720473da2d8f4ab879a2bfc92f6d85",
+  "source_hash": "blake3:ee7ac16b7a12429895c2d634be73d2b1cfc5ff9573435d3f31d627af1aa0c74a",
   "outputs": {
     ".claude-plugin/plugin.json": {
       "content_hash": "blake3:40bc62b75e17357b6e254cab216a3f2bfebf4a1a6924d80399d4179eecf35d92",
@@ -27,7 +27,7 @@
       "mode": "0644"
     },
     ".cursor-plugin/skills/uncomment/references/library.md": {
-      "content_hash": "blake3:a9553c6e377d77bcfe912080c9ab0eba7900a70c2f7eeb4243cbbef79b2a5aa5",
+      "content_hash": "blake3:1efb2c995029b335019f19ef3c079c119343663da6bd89eb5b3ab9424339129d",
       "mode": "0644"
     },
     ".factory-plugin/plugin.json": {
@@ -63,7 +63,7 @@
       "mode": "0644"
     },
     ".hermes/package/src/uncomment_hermes_plugin/skills/uncomment/references/library.md": {
-      "content_hash": "blake3:a9553c6e377d77bcfe912080c9ab0eba7900a70c2f7eeb4243cbbef79b2a5aa5",
+      "content_hash": "blake3:1efb2c995029b335019f19ef3c079c119343663da6bd89eb5b3ab9424339129d",
       "mode": "0644"
     },
     ".hermes/plugins/uncomment/__init__.py": {
@@ -91,7 +91,7 @@
       "mode": "0644"
     },
     ".hermes/plugins/uncomment/skills/uncomment/references/library.md": {
-      "content_hash": "blake3:a9553c6e377d77bcfe912080c9ab0eba7900a70c2f7eeb4243cbbef79b2a5aa5",
+      "content_hash": "blake3:1efb2c995029b335019f19ef3c079c119343663da6bd89eb5b3ab9424339129d",
       "mode": "0644"
     },
     ".opencode/ai-rulez-bundle.json": {
@@ -119,7 +119,7 @@
       "mode": "0644"
     },
     ".opencode/skills/uncomment/references/library.md": {
-      "content_hash": "blake3:a9553c6e377d77bcfe912080c9ab0eba7900a70c2f7eeb4243cbbef79b2a5aa5",
+      "content_hash": "blake3:1efb2c995029b335019f19ef3c079c119343663da6bd89eb5b3ab9424339129d",
       "mode": "0644"
     },
     ".pi/skills/uncomment/SKILL.md": {
@@ -135,7 +135,7 @@
       "mode": "0644"
     },
     ".pi/skills/uncomment/references/library.md": {
-      "content_hash": "blake3:a9553c6e377d77bcfe912080c9ab0eba7900a70c2f7eeb4243cbbef79b2a5aa5",
+      "content_hash": "blake3:1efb2c995029b335019f19ef3c079c119343663da6bd89eb5b3ab9424339129d",
       "mode": "0644"
     },
     "assets/icon.png": {
@@ -171,7 +171,7 @@
       "mode": "0644"
     },
     "skills/uncomment/references/library.md": {
-      "content_hash": "blake3:a9553c6e377d77bcfe912080c9ab0eba7900a70c2f7eeb4243cbbef79b2a5aa5",
+      "content_hash": "blake3:1efb2c995029b335019f19ef3c079c119343663da6bd89eb5b3ab9424339129d",
       "mode": "0644"
     }
   },

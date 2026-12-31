@@ -1133,7 +1133,7 @@ fn separated_cuts(content: &str, processed: &str, merged: &[(usize, usize)]) -> 
 }
 
 /// Return `content[from..to]` with any bytes covered by `merged` ranges removed, and a space after
-/// each range whose end is in `separated`.
+/// each range whose end is in `separated`, which ascends.
 fn cut_ranges(content: &str, from: usize, to: usize, merged: &[(usize, usize)], separated: &[usize]) -> String {
     let mut out = String::new();
     let mut cursor = from;
@@ -1146,7 +1146,7 @@ fn cut_ranges(content: &str, from: usize, to: usize, merged: &[(usize, usize)], 
         if cursor < start {
             out.push_str(&content[cursor..start]);
         }
-        if separated.contains(&end) {
+        if separated.binary_search(&end).is_ok() {
             out.push(' ');
         }
         cursor = cursor.max(end);

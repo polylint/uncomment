@@ -1360,3 +1360,11 @@ fn the_diff_shows_the_space_written_for_a_comment() {
     );
     assert_eq!(outcome.content, "a b;  e;\n");
 }
+
+#[test]
+fn declared_markup_and_template_languages_get_no_separator() {
+    for name in ["astro", "jinja2", "twig", "html", "gotmpl"] {
+        let language = LanguageConfig::new(name, vec!["x"], vec!["comment"], vec![], name);
+        assert_eq!(CommentRole::of(&language), CommentRole::Nothing, "{name}");
+    }
+}
