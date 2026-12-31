@@ -657,8 +657,9 @@ and caches a matching release binary and turns violations into inline PR annotat
 `polylint/uncomment` ships a composite action that installs a release binary — cached, checksum-verified,
 no compilation — and runs it, with violations reported as inline PR annotations via a
 [problem matcher](https://docs.github.com/en/actions/using-workflows/adding-scripts#adding-a-problem-matcher).
-The binary is self-contained (every tree-sitter grammar is compiled in statically), so nothing about
-it touches the network beyond the one release download.
+The grammars of the built-in languages are compiled into the binary, so nothing touches the network
+beyond the one release download unless your configuration declares another language, whose grammar is
+downloaded on first use.
 
 ```yaml
 - uses: polylint/uncomment@v3
