@@ -1284,7 +1284,21 @@ fn removing_a_comment_never_merges_the_tokens_around_it() {
         // Nothing to keep apart, so nothing is added.
         (LanguageConfig::c(), "int x = f(/* c */1);\n", "int x = f(1);\n"),
         (LanguageConfig::c(), "int /* c */ x;\n", "int  x;\n"),
+        // A comment that spans lines ends a statement in JavaScript, but not a macro in C.
+        (LanguageConfig::javascript(), "return/* a\n b */x\n", "return\nx\n"),
+        (LanguageConfig::javascript(), "let/* a */x\n", "let x\n"),
+        (LanguageConfig::lua(), "x = t[--[[c]][[k]]]\n", "x = t[ [[k]]]\n"),
+        (
+            LanguageConfig::css(),
+            "a { margin: 0/* c */.5em }\n",
+            "a { margin: 0 .5em }\n",
+        ),
         // A space would be a descendant combinator here.
+        (
+            LanguageConfig::css(),
+            "h1/* c */.b { color: red }\n",
+            "h1.b { color: red }\n",
+        ),
         (
             LanguageConfig::css(),
             "a/* c */.b { color: red }\n",
@@ -1318,6 +1332,18 @@ fn removal_edits_reproduce_the_processed_output() {
     let output = crate::edit::apply_edits(source, edits).expect("apply edits");
     assert_eq!(output, "int x = 1;\nint y = f(x);\n");
     assert_eq!(output, process_language(source, LanguageConfig::c()));
+}
+
+#[test]
+fn removal_edits_reject_removals_planned_on_other_text() {
+    let path = std::path::Path::new("sample.c");
+    let mut processor = Processor::new();
+    let removals = processor
+        .plan_removals("int x; // c\n", path, &default_resolved_config())
+        .expect("plan removals");
+    assert_eq!(removals.len(), 1);
+    assert!(processor.removal_edits("int \u{e9}", path, &removals).is_err());
+    assert!(processor.removal_edits("int x\u{e9} // c\n", path, &removals).is_err());
 }
 
 #[test]

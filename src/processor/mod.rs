@@ -7,7 +7,7 @@ use crate::edit::Edit;
 use crate::languages::config::CommentSyntaxResolution;
 use crate::languages::registry::LanguageRegistry;
 use crate::rules::preservation::PreservationRule;
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use std::borrow::Cow;
 use std::path::Path;
 use tree_sitter::Parser;
@@ -424,7 +424,8 @@ impl Processor {
     ///
     /// # Errors
     ///
-    /// Fails when `path` maps to no known language.
+    /// Fails when `path` maps to no known language, or when a range does not fit `content`, as
+    /// happens when `removals` were planned on other text.
     pub fn removal_edits(&self, content: &str, path: &Path, removals: &[Removal]) -> Result<Vec<Edit>> {
         let language_config = self
             .registry
@@ -434,6 +435,11 @@ impl Processor {
             .iter()
             .map(|removal| (removal.remove_start, removal.remove_end))
             .collect();
+        for &(start, end) in &ranges {
+            if content.get(start..end).is_none() {
+                bail!("removal range {start}..{end} does not fit the content it is applied to");
+            }
+        }
         let separators = separators(content, &ranges, CommentRole::of(&language_config));
         Ok(ranges
             .into_iter()
@@ -1102,16 +1108,25 @@ fn merge_ranges(ranges: &[(usize, usize)]) -> Vec<(usize, usize)> {
 
 /// The ends of the `merged` ranges that `processed` replaced with a space instead of nothing.
 ///
-/// Unambiguous, because a space is only ever written in front of a character that is not whitespace.
+/// Unambiguous, because a separator is only ever written in front of a character that is not
+/// whitespace. A line break is left out: the diff already shows what follows it on its own line.
 fn separated_cuts(content: &str, processed: &str, merged: &[(usize, usize)]) -> Vec<usize> {
     let mut separated = Vec::new();
     let mut removed = 0;
+    let mut inserted = 0;
     for &(start, end) in merged {
-        let position = start - removed + separated.len();
+        let written = processed.as_bytes().get(start - removed + inserted);
         removed += end - start;
-        if processed.as_bytes().get(position) == Some(&b' ') && content.as_bytes().get(end).is_some_and(|&b| b != b' ')
-        {
-            separated.push(end);
+        if content.as_bytes().get(end).is_none_or(u8::is_ascii_whitespace) {
+            continue;
+        }
+        match written {
+            Some(b' ') => {
+                separated.push(end);
+                inserted += 1;
+            }
+            Some(b'\n') => inserted += 1,
+            _ => {}
         }
     }
     separated
