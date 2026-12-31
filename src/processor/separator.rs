@@ -23,7 +23,8 @@ impl CommentRole {
     pub(super) fn of(language: &LanguageConfig) -> Self {
         match language.tslp_name.as_str() {
             "css" | "scss" | "less" => return Self::Boundary,
-            "go" | "javascript" | "kotlin" | "swift" | "tsx" | "typescript" => return Self::WhitespaceOrNewline,
+            // Not Kotlin: its lexer hides a block comment, line breaks and all.
+            "go" | "javascript" | "swift" | "tsx" | "typescript" => return Self::WhitespaceOrNewline,
             // Templates and markup a configuration can declare, whose delimiters are not known here.
             "angular" | "astro" | "blade" | "eex" | "embeddedtemplate" | "glimmer" | "handlebars" | "heex" | "helm"
             | "htmldjango" | "htmlmustache" | "hygen_template" | "jinja2" | "jjtemplate" | "liquid" | "razor"
@@ -48,6 +49,7 @@ impl CommentRole {
 pub(super) fn separators(content: &str, ranges: &[(usize, usize)], role: CommentRole) -> Vec<&'static str> {
     let mut separators = vec![""; ranges.len()];
     let is_code = |c: char| !c.is_whitespace();
+    let is_blank = [' ', '\t'];
     let mut index = 0;
     while index < ranges.len() {
         let (start, mut end) = ranges[index];
@@ -58,7 +60,9 @@ pub(super) fn separators(content: &str, ranges: &[(usize, usize)], role: Comment
         let gap = (content.get(..start), content.get(end..));
         if let (Some(before), Some(after)) = gap {
             let breaks_line = role == CommentRole::WhitespaceOrNewline && content[start..end].contains('\n');
-            if breaks_line && before.ends_with(is_code) && after.starts_with(is_code) {
+            let between_code = before.trim_end_matches(is_blank).ends_with(is_code)
+                && after.trim_start_matches(is_blank).starts_with(is_code);
+            if breaks_line && between_code {
                 separators[index] = "\n";
             } else if would_merge(before, after, role) {
                 separators[index] = " ";
