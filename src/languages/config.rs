@@ -334,7 +334,14 @@ impl LanguageConfig {
     }
 
     pub fn csharp() -> Self {
-        Self::new("csharp", vec!["cs"], vec!["comment"], vec![], "csharp").with_comment_syntax(CommentSyntax::C_STYLE)
+        Self::new(
+            "csharp",
+            vec!["cs"],
+            vec!["comment"],
+            vec!["documentation_comment"],
+            "csharp",
+        )
+        .with_comment_syntax(CommentSyntax::C_STYLE)
     }
 
     pub fn java() -> Self {
@@ -433,7 +440,7 @@ impl LanguageConfig {
         Self::new(
             "kotlin",
             vec!["kt", "kts"],
-            vec!["line_comment", "block_comment"],
+            vec!["line_comment", "multiline_comment"],
             vec![],
             "kotlin",
         )
@@ -462,7 +469,14 @@ impl LanguageConfig {
     }
 
     pub fn nix() -> Self {
-        Self::new("nix", vec!["nix"], vec!["comment"], vec![], "nix").with_comment_syntax(CommentSyntax::HASH_C_BLOCK)
+        Self::new(
+            "nix",
+            vec!["nix"],
+            vec!["line_comment", "block_comment"],
+            vec!["doc_comment"],
+            "nix",
+        )
+        .with_comment_syntax(CommentSyntax::HASH_C_BLOCK)
     }
 
     pub fn powershell() -> Self {
@@ -552,12 +566,18 @@ impl LanguageConfig {
     }
 
     pub fn julia() -> Self {
-        Self::new("julia", vec!["jl"], vec!["line_comment"], vec![], "julia")
-            .with_comment_syntax(CommentSyntax::both("#", "#=", "=#"))
+        Self::new(
+            "julia",
+            vec!["jl"],
+            vec!["line_comment", "block_comment"],
+            vec![],
+            "julia",
+        )
+        .with_comment_syntax(CommentSyntax::both("#", "#=", "=#"))
     }
 
     pub fn zig() -> Self {
-        Self::new("zig", vec!["zig"], vec!["line_comment"], vec![], "zig").with_comment_syntax(CommentSyntax::SLASH)
+        Self::new("zig", vec!["zig"], vec!["comment"], vec![], "zig").with_comment_syntax(CommentSyntax::SLASH)
     }
 
     pub fn clojure() -> Self {
