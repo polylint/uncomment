@@ -258,25 +258,33 @@ fn merge_ranges_combines_touching_and_overlapping() {
 #[test]
 fn cut_ranges_removes_only_covered_bytes() {
     let content = "abcdefghij";
-    assert_eq!(cut_ranges(content, 0, 10, &[(3, 6)]), "abcghij", "range mid-window");
     assert_eq!(
-        cut_ranges(content, 2, 8, &[(2, 4)]),
+        cut_ranges(content, 0, 10, &[(3, 6)], &[]),
+        "abcghij",
+        "range mid-window"
+    );
+    assert_eq!(
+        cut_ranges(content, 2, 8, &[(2, 4)], &[]),
         "efgh",
         "range flush to window start"
     );
     assert_eq!(
-        cut_ranges(content, 2, 8, &[(6, 8)]),
+        cut_ranges(content, 2, 8, &[(6, 8)], &[]),
         "cdef",
         "range flush to window end"
     );
-    assert_eq!(cut_ranges(content, 2, 8, &[(0, 10)]), "", "range covers whole window");
     assert_eq!(
-        cut_ranges(content, 2, 5, &[(6, 9)]),
+        cut_ranges(content, 2, 8, &[(0, 10)], &[]),
+        "",
+        "range covers whole window"
+    );
+    assert_eq!(
+        cut_ranges(content, 2, 5, &[(6, 9)], &[]),
         "cde",
         "range outside window is ignored"
     );
     assert_eq!(
-        cut_ranges(content, 0, 5, &[(3, 3)]),
+        cut_ranges(content, 0, 5, &[(3, 3)], &[]),
         "abcde",
         "zero-length range is a no-op"
     );
@@ -1253,4 +1261,76 @@ fn remove_docs_reaches_csharp_and_nix_doc_comments() {
             .expect("processing source");
         assert_eq!(outcome.content, expected, "{}", language.name);
     }
+}
+
+#[test]
+fn removing_a_comment_never_merges_the_tokens_around_it() {
+    for (language, source, expected) in [
+        (
+            LanguageConfig::c(),
+            "int main(void) { int/* c */x = 1; return x; }\n",
+            "int main(void) { int x = 1; return x; }\n",
+        ),
+        (LanguageConfig::c(), "int/* a *//* b */x;\n", "int x;\n"),
+        (LanguageConfig::c(), "int/* a\n b */x;\n", "int x;\n"),
+        (LanguageConfig::c(), "int y = a+/* c */+b;\n", "int y = a+ +b;\n"),
+        (LanguageConfig::c(), "int y = a //* c */b;\n", "int y = a\n"),
+        (
+            LanguageConfig::c(),
+            "char *s = L/* c */\"x\";\n",
+            "char *s = L \"x\";\n",
+        ),
+        (LanguageConfig::rust(), "fn/* c */main() {}\n", "fn main() {}\n"),
+        // Nothing to keep apart, so nothing is added.
+        (LanguageConfig::c(), "int x = f(/* c */1);\n", "int x = f(1);\n"),
+        (LanguageConfig::c(), "int /* c */ x;\n", "int  x;\n"),
+        // A space would be a descendant combinator here.
+        (
+            LanguageConfig::css(),
+            "a/* c */.b { color: red }\n",
+            "a.b { color: red }\n",
+        ),
+        (
+            LanguageConfig::css(),
+            "*/* c */.b { color: red }\n",
+            "*.b { color: red }\n",
+        ),
+        // A comment in markup or a template is not whitespace, it is nothing.
+        (LanguageConfig::html(), "<p>a<!-- c -->b</p>\n", "<p>ab</p>\n"),
+        (LanguageConfig::gotmpl(), "a{{/* c */}}b\n", "ab\n"),
+    ] {
+        let name = language.name.clone();
+        assert_eq!(process_language(source, language), expected, "{name}: {source}");
+    }
+}
+
+#[test]
+fn removal_edits_reproduce_the_processed_output() {
+    let source = "// a\nint/* b *//* c */x = 1; // d\nint y = f(/* e */x);\n";
+    let path = std::path::Path::new("sample.c");
+    let mut processor = Processor::new();
+    let removals = processor
+        .plan_removals(source, path, &default_resolved_config())
+        .expect("plan removals");
+    let edits = processor.removal_edits(source, path, &removals).expect("edits");
+    assert_eq!(edits.len(), 5);
+    assert_eq!(edits.len(), removals.len());
+    let output = crate::edit::apply_edits(source, edits).expect("apply edits");
+    assert_eq!(output, "int x = 1;\nint y = f(x);\n");
+    assert_eq!(output, process_language(source, LanguageConfig::c()));
+}
+
+#[test]
+fn the_diff_shows_the_space_written_for_a_comment() {
+    let source = "a/* c */b; /* d */ e/* f */;\n";
+    let outcome = Processor::new()
+        .process_content_with_config(source, &LanguageConfig::c(), &default_resolved_config())
+        .expect("processing source");
+    let merged = merge_ranges(&outcome.removed_ranges);
+    let separated = separated_cuts(source, &outcome.content, &merged);
+    assert_eq!(
+        cut_ranges(source, 0, source.len(), &merged, &separated),
+        outcome.content
+    );
+    assert_eq!(outcome.content, "a b;  e;\n");
 }
