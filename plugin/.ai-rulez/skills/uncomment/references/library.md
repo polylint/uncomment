@@ -24,8 +24,12 @@ fn preview() -> anyhow::Result<()> {
 ```
 
 Use `Processor::inspect` for individual comment records and preservation reasons,
-or `Processor::plan_removals` for byte-range edits. Both accept source text, a path
+or `Processor::plan_removals` for the removable ones. Both accept source text, a path
 and a `ResolvedConfig`. Preserve byte offsets; they are not character indices.
+
+Pass the removals to `Processor::removal_edits` to get the edits that apply them. Do not
+delete the ranges yourself: where a comment is all that separates two tokens
+(`int/* c */x`), the edit writes a space.
 
 The CLI's `scan`, `keep`, `lint` and removal planner share this inspection surface,
 so use it rather than implementing another comment detector with text matching.

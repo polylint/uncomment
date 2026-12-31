@@ -1,7 +1,7 @@
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:c2b7c3bed8e321e5c3e141562df4cc9908f270936bd0dd786bbbdbb9f263394c
-Source-Hash: blake3:73afafd11d68c26aee103eb491e33d94c56b212ce04a068725d560b2125daeba
+Content-Hash: blake3:a9553c6e377d77bcfe912080c9ab0eba7900a70c2f7eeb4243cbbef79b2a5aa5
+Source-Hash: blake3:8f2f3436a5a65db7a6611a00cb0840321050a8594ae746a45b851fc142f592d9
 Schema-Version: v1
 -->
 
@@ -31,8 +31,12 @@ fn preview() -> anyhow::Result<()> {
 ```
 
 Use `Processor::inspect` for individual comment records and preservation reasons,
-or `Processor::plan_removals` for byte-range edits. Both accept source text, a path
+or `Processor::plan_removals` for the removable ones. Both accept source text, a path
 and a `ResolvedConfig`. Preserve byte offsets; they are not character indices.
+
+Pass the removals to `Processor::removal_edits` to get the edits that apply them. Do not
+delete the ranges yourself: where a comment is all that separates two tokens
+(`int/* c */x`), the edit writes a space.
 
 The CLI's `scan`, `keep`, `lint` and removal planner share this inspection surface,
 so use it rather than implementing another comment detector with text matching.

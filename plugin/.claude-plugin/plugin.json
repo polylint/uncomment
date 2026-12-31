@@ -1,5 +1,6 @@
 {
   "name": "uncomment",
+  "displayName": "Uncomment",
   "description": "Inventory, preserve and remove source comments with AST parsing. Skills only; install the Uncomment CLI separately.",
   "version": "3.12.3",
   "author": {
