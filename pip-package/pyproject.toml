@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "uncomment"
-version = "3.12.3"
+version = "3.13.0"
 description = "Fast, AST-accurate comment removal and tag-comment linting for 300+ languages, built on tree-sitter"
 readme = "README.md"
 license = "MIT"

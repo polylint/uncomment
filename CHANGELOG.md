@@ -6,6 +6,8 @@ This changelog is generated from git tags and commit history.
 
 ## [Unreleased]
 
+## [v3.13.0] - 2026-12-31
+
 ### Added
 
 - `Processor::removal_edits` turns the removals `Processor::plan_removals` reports into edits. Hosts should apply

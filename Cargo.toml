@@ -11,7 +11,7 @@ include = [
   "!/src/processor/tests.rs",
 ]
 name = "uncomment"
-version = "3.12.3"
+version = "3.13.0"
 authors = ["Na'aman Hirschfeld <nhirschfeld@gmail.com>"]
 description = "Fast, AST-accurate comment removal and tag-comment linting for 300+ languages, built on tree-sitter"
 edition = "2024"

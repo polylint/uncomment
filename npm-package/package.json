@@ -1,6 +1,6 @@
 {
   "name": "@polylint/uncomment",
-  "version": "3.12.3",
+  "version": "3.13.0",
   "description": "Fast, AST-accurate comment removal and tag-comment linting for 300+ languages, built on tree-sitter",
   "bin": {
     "uncomment": "bin/uncomment"
@@ -39,11 +39,11 @@
     "tar": "^8.2.3"
   },
   "optionalDependencies": {
-    "@polylint/uncomment-darwin-arm64": "3.12.3",
-    "@polylint/uncomment-darwin-x64": "3.12.3",
-    "@polylint/uncomment-linux-arm64-gnu": "3.12.3",
-    "@polylint/uncomment-linux-x64-gnu": "3.12.3",
-    "@polylint/uncomment-win32-x64": "3.12.3"
+    "@polylint/uncomment-darwin-arm64": "3.13.0",
+    "@polylint/uncomment-darwin-x64": "3.13.0",
+    "@polylint/uncomment-linux-arm64-gnu": "3.13.0",
+    "@polylint/uncomment-linux-x64-gnu": "3.13.0",
+    "@polylint/uncomment-win32-x64": "3.13.0"
   },
   "files": [
     "README.md",
