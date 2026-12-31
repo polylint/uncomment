@@ -1,7 +1,7 @@
 <!--
 AI-RULEZ :: GENERATED FILE — DO NOT EDIT
-Content-Hash: blake3:a9553c6e377d77bcfe912080c9ab0eba7900a70c2f7eeb4243cbbef79b2a5aa5
-Source-Hash: blake3:456fb9265531fafc532aa584b70eed59d0720473da2d8f4ab879a2bfc92f6d85
+Content-Hash: blake3:1efb2c995029b335019f19ef3c079c119343663da6bd89eb5b3ab9424339129d
+Source-Hash: blake3:ee7ac16b7a12429895c2d634be73d2b1cfc5ff9573435d3f31d627af1aa0c74a
 Schema-Version: v1
 -->
 
@@ -9,7 +9,7 @@ Schema-Version: v1
 
 ```toml
 [dependencies]
-uncomment = "3.10"
+uncomment = "3.13"
 anyhow = "1"
 ```
 
@@ -40,5 +40,5 @@ delete the ranges yourself: where a comment is all that separates two tokens
 
 The CLI's `scan`, `keep`, `lint` and removal planner share this inspection surface,
 so use it rather than implementing another comment detector with text matching.
-The language pack is compiled into the binary; no runtime grammar download or
-custom MCP server is part of this library API.
+The grammars of the built-in languages are compiled into the binary; any other language
+downloads its grammar on first use. No custom MCP server is part of this library API.

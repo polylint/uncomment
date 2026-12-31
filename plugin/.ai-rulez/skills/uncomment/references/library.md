@@ -2,7 +2,7 @@
 
 ```toml
 [dependencies]
-uncomment = "3.10"
+uncomment = "3.13"
 anyhow = "1"
 ```
 
@@ -33,5 +33,5 @@ delete the ranges yourself: where a comment is all that separates two tokens
 
 The CLI's `scan`, `keep`, `lint` and removal planner share this inspection surface,
 so use it rather than implementing another comment detector with text matching.
-The language pack is compiled into the binary; no runtime grammar download or
-custom MCP server is part of this library API.
+The grammars of the built-in languages are compiled into the binary; any other language
+downloads its grammar on first use. No custom MCP server is part of this library API.

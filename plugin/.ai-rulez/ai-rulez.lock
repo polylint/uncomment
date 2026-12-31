@@ -4,10 +4,10 @@
 version = 1
 ai_rulez_version = '5.21.0'
 scope = 'all'
-tree = 'sha256:8e2aea75a409a408e5ec3dadfad0fd707fd62416fee583ed0f50f552bf800fc2'
+tree = 'sha256:583ec89f8494d0548009374471bcc81d241c6d100500b2a8f2ef38fe4facfbba'
 
 [[item]]
 kind = 'skill'
 id = 'uncomment'
 path = 'skills/uncomment'
-digest = 'sha256:6f8d11388a5041b8962c48b6d7fcae1c6a96b2fe1b1c341575974c42f5226d5c'
+digest = 'sha256:cc37eb9a8cd51ac969b531ec1ac1a1aee1b1f23684389bea11804d886ad90c11'
