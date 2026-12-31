@@ -234,7 +234,7 @@ preserve_patterns = ["MARK:", "TODO:", "FIXME:"]
 [languages.kotlin]
 name = "Kotlin"
 extensions = [".kt", ".kts"]
-comment_nodes = ["line_comment", "block_comment"]
+comment_nodes = ["line_comment", "multiline_comment"]
 preserve_patterns = ["ktlint:", "TODO:", "FIXME:"]
 
 [languages.dart]
@@ -246,7 +246,7 @@ preserve_patterns = ["ignore:", "TODO:", "FIXME:"]
 [languages.zig]
 name = "Zig"
 extensions = [".zig"]
-comment_nodes = ["line_comment", "doc_comment"]
+comment_nodes = ["comment"]
 preserve_patterns = ["TODO:", "FIXME:", "NOTE:"]
 
 [languages.elixir]
@@ -264,7 +264,7 @@ preserve_patterns = ["hlint:", "TODO:", "FIXME:"]
 [languages.julia]
 name = "Julia"
 extensions = [".jl"]
-comment_nodes = ["comment"]
+comment_nodes = ["line_comment", "block_comment"]
 preserve_patterns = ["TODO:", "FIXME:", "NOTE:"]
 
 [languages.r]
@@ -282,7 +282,7 @@ preserve_patterns = ["TODO:", "FIXME:", "NOTE:"]
 [languages.nix]
 name = "Nix"
 extensions = [".nix"]
-comment_nodes = ["comment"]
+comment_nodes = ["line_comment", "block_comment", "doc_comment"]
 preserve_patterns = ["TODO:", "FIXME:", "NOTE:"]
 
 [patterns."tests/**/*"]
@@ -371,7 +371,7 @@ preserve_patterns = ["MARK:", "TODO:", "FIXME:"]
 [languages.kotlin]
 name = "Kotlin"
 extensions = [".kt", ".kts"]
-comment_nodes = ["line_comment", "block_comment"]
+comment_nodes = ["line_comment", "multiline_comment"]
 preserve_patterns = ["@Suppress", "ktlint:"]
 
 [languages.dart]
@@ -384,7 +384,7 @@ preserve_patterns = ["ignore:", "ignore_for_file:"]
 [languages.zig]
 name = "Zig"
 extensions = [".zig"]
-comment_nodes = ["line_comment"]
+comment_nodes = ["comment"]
 preserve_patterns = ["zig fmt:"]
 
 [languages.nim]
@@ -426,7 +426,7 @@ preserve_patterns = ["@param", "@return", "@export"]
 [languages.julia]
 name = "Julia"
 extensions = [".jl"]
-comment_nodes = ["comment"]
+comment_nodes = ["line_comment", "block_comment"]
 preserve_patterns = ["@doc", "@inline", "@noinline"]
 
 # DevOps & Configuration
@@ -438,7 +438,7 @@ comment_nodes = ["comment"]
 [languages.nix]
 name = "Nix"
 extensions = [".nix"]
-comment_nodes = ["comment"]
+comment_nodes = ["line_comment", "block_comment", "doc_comment"]
 
 [languages.lua]
 name = "Lua"
@@ -1083,7 +1083,7 @@ remove_docs = false"#,
             r#"[languages.csharp]
 name = "CSharp"
 extensions = [".cs"]
-comment_nodes = ["comment"]
+comment_nodes = ["comment", "documentation_comment"]
 preserve_patterns = []
 remove_docs = false"#,
         );
@@ -1140,7 +1140,7 @@ preserve_patterns = ["MARK:", "TODO:", "FIXME:"]"#,
             r#"[languages.kotlin]
 name = "Kotlin"
 extensions = [".kt", ".kts"]
-comment_nodes = ["line_comment", "block_comment"]
+comment_nodes = ["line_comment", "multiline_comment"]
 preserve_patterns = ["@Suppress", "ktlint:"]"#,
         );
 
@@ -1198,7 +1198,7 @@ comment_nodes = ["comment"]"#,
             r#"[languages.nix]
 name = "Nix"
 extensions = [".nix"]
-comment_nodes = ["comment"]"#,
+comment_nodes = ["line_comment", "block_comment", "doc_comment"]"#,
         );
 
         map.insert(
@@ -1273,7 +1273,7 @@ preserve_patterns = ["MARK:", "TODO:", "FIXME:"]"#,
             r#"[languages.kotlin]
 name = "Kotlin"
 extensions = [".kt", ".kts"]
-comment_nodes = ["line_comment", "block_comment"]
+comment_nodes = ["line_comment", "multiline_comment"]
 preserve_patterns = ["@Suppress", "ktlint:"]"#,
         );
 
@@ -1291,7 +1291,7 @@ preserve_patterns = ["ignore:", "ignore_for_file:"]"#,
             r#"[languages.zig]
 name = "Zig"
 extensions = [".zig"]
-comment_nodes = ["line_comment"]
+comment_nodes = ["comment"]
 preserve_patterns = ["zig fmt:"]"#,
         );
 
@@ -1327,7 +1327,7 @@ preserve_patterns = ["@param", "@return", "@export"]"#,
             r#"[languages.julia]
 name = "Julia"
 extensions = [".jl"]
-comment_nodes = ["comment"]
+comment_nodes = ["line_comment", "block_comment"]
 preserve_patterns = ["@doc", "@inline", "@noinline"]"#,
         );
 
@@ -1336,7 +1336,7 @@ preserve_patterns = ["@doc", "@inline", "@noinline"]"#,
             r#"[languages.nix]
 name = "Nix"
 extensions = [".nix"]
-comment_nodes = ["comment"]"#,
+comment_nodes = ["line_comment", "block_comment", "doc_comment"]"#,
         );
 
         map.insert(

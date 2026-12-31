@@ -1203,3 +1203,54 @@ fn per_file_api_runs_on_caller_threads_without_rayon() {
         assert_eq!(handle.join().expect("worker thread"), vec!["// remove me".to_string()]);
     }
 }
+
+#[test]
+fn kotlin_zig_julia_nix_and_csharp_comments_are_removed_in_every_form() {
+    for (language, source, expected) in [
+        (
+            LanguageConfig::kotlin(),
+            "/* a\n b */\nval x = \"/* s */\" // c\n/** doc */\nfun f() {}\n",
+            "val x = \"/* s */\"\n/** doc */\nfun f() {}\n",
+        ),
+        (
+            LanguageConfig::zig(),
+            "// a\nconst x = \"// s\"; // b\n/// doc\nconst y = 1;\n",
+            "const x = \"// s\";\n/// doc\nconst y = 1;\n",
+        ),
+        (
+            LanguageConfig::julia(),
+            "#= a\n b =#\nx = \"#= s =#\" # c\n",
+            "x = \"#= s =#\"\n",
+        ),
+        (
+            LanguageConfig::nix(),
+            "/* a\n b */\n/** doc */\n{ x = 1; # c\n}\n",
+            "/** doc */\n{ x = 1;\n}\n",
+        ),
+        (
+            LanguageConfig::csharp(),
+            "/// <summary>doc</summary>\nclass A { /* a */ } // b\n",
+            "/// <summary>doc</summary>\nclass A {  }\n",
+        ),
+    ] {
+        let name = language.name.clone();
+        assert_eq!(process_language(source, language), expected, "{name}");
+    }
+}
+
+#[test]
+fn remove_docs_reaches_csharp_and_nix_doc_comments() {
+    let resolved_config = ResolvedConfig {
+        remove_docs: true,
+        ..default_resolved_config()
+    };
+    for (language, source, expected) in [
+        (LanguageConfig::csharp(), "/// doc\nclass A { }\n", "class A { }\n"),
+        (LanguageConfig::nix(), "/** doc */\n{ x = 1; }\n", "{ x = 1; }\n"),
+    ] {
+        let outcome = Processor::new()
+            .process_content_with_config(source, &language, &resolved_config)
+            .expect("processing source");
+        assert_eq!(outcome.content, expected, "{}", language.name);
+    }
+}

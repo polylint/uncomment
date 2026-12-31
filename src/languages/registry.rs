@@ -218,12 +218,13 @@ impl LanguageRegistry {
         config_languages: &std::collections::HashMap<String, crate::config::LanguageConfig>,
     ) -> Vec<String> {
         let mut without_a_grammar = Vec::new();
+        let pack = std::cell::LazyCell::new(tree_sitter_language_pack::Pack::new);
 
         for config in config_languages.values() {
             let name_lower = config.name.to_lowercase();
             let (tslp_name, comment_syntax) = if let Some(existing_config) = self.languages.get(&name_lower) {
                 (existing_config.tslp_name.clone(), existing_config.comment_syntax)
-            } else if tree_sitter_language_pack::has_language(&name_lower) {
+            } else if pack.has_language(&name_lower) {
                 let syntax = CommentSyntax::for_tree_sitter_language(&name_lower);
                 (name_lower.clone(), syntax)
             } else {
@@ -235,7 +236,7 @@ impl LanguageRegistry {
                 name: config.name.clone(),
                 extensions: config.extensions.clone(),
                 filenames: config.filenames.clone(),
-                comment_types: config.comment_nodes.clone(),
+                comment_types: current_node_kinds(&tslp_name, &config.comment_nodes),
                 doc_comment_types: doc_comment_types_for(&tslp_name, &config.doc_comment_nodes),
                 tslp_name,
                 comment_syntax,
@@ -256,23 +257,50 @@ impl Default for LanguageRegistry {
     }
 }
 
-/// The doc-comment node kinds a declaration asks for, with the retired Python spelling mapped on.
+/// The doc-comment node kinds a declaration asks for, with retired spellings mapped on.
 ///
-/// The Python grammar used to model a docstring as a `string` node and now emits `docstring`.
-/// A configuration written for the old grammar (`doc_comment_nodes = ["string"]`) would otherwise
-/// match nothing and leave every docstring in place without a word, so it is read as `docstring`.
+/// The Python grammar used to model a docstring as a `string` node and now emits `docstring`. Only
+/// the doc side is mapped: `string` as a plain comment kind would name every string literal.
 fn doc_comment_types_for(tslp_name: &str, declared: &[String]) -> Vec<String> {
     if tslp_name != "python" {
-        return declared.to_vec();
+        return current_node_kinds(tslp_name, declared);
     }
     let mut mapped: Vec<String> = Vec::with_capacity(declared.len());
     for kind in declared {
         let kind = if kind == "string" { "docstring" } else { kind.as_str() };
-        if !mapped.iter().any(|existing| existing == kind) {
-            mapped.push(kind.to_string());
+        push_kind(&mut mapped, kind);
+    }
+    mapped
+}
+
+/// The node kinds a declaration asks for, with the ones its grammar does not emit mapped onto those
+/// it does.
+///
+/// `uncomment init` writes node kinds into the user's configuration, where they override the
+/// built-in ones, so a kind that a grammar upgrade renames, or that a template got wrong, would
+/// match nothing and leave every comment in place without a word.
+fn current_node_kinds(tslp_name: &str, declared: &[String]) -> Vec<String> {
+    let mut mapped: Vec<String> = Vec::with_capacity(declared.len());
+    for kind in declared {
+        let current: &[&str] = match (tslp_name, kind.as_str()) {
+            ("nix", "comment") => &["line_comment", "block_comment", "doc_comment"],
+            ("csharp", "comment") => &["comment", "documentation_comment"],
+            ("julia", "comment") => &["line_comment", "block_comment"],
+            ("kotlin", "block_comment") => &["multiline_comment"],
+            ("zig", "line_comment" | "doc_comment") => &["comment"],
+            (_, kind) => &[kind],
+        };
+        for kind in current {
+            push_kind(&mut mapped, kind);
         }
     }
     mapped
+}
+
+fn push_kind(kinds: &mut Vec<String>, kind: &str) {
+    if !kinds.iter().any(|existing| existing == kind) {
+        kinds.push(kind.to_string());
+    }
 }
 
 /// Report the declared languages [`LanguageRegistry::register_configured_languages`] could not add.
@@ -310,6 +338,56 @@ mod tests {
     fn a_string_doc_node_is_kept_for_other_languages() {
         let declared = vec!["string".to_string()];
         assert_eq!(doc_comment_types_for("starlark", &declared), declared);
+    }
+
+    /// Whether `grammar` can put a node of this kind into a tree. A hidden supertype carries a name
+    /// too, but no node ever reports it.
+    fn emits(grammar: &tree_sitter::Language, kind: &str) -> bool {
+        (0..grammar.node_kind_count() as u16).any(|id| {
+            grammar.node_kind_is_visible(id)
+                && grammar.node_kind_is_named(id)
+                && grammar.node_kind_for_id(id) == Some(kind)
+        })
+    }
+
+    #[test]
+    fn every_builtin_comment_kind_is_one_its_grammar_emits() {
+        let registry = LanguageRegistry::new();
+        let mut unknown = Vec::new();
+        let mut checked = 0;
+        for (name, config) in registry.get_all_languages() {
+            let grammar = tree_sitter_language_pack::get_language(&config.tslp_name).expect("built-in grammar");
+            for kind in &config.comment_types {
+                checked += 1;
+                if !emits(&grammar, kind) {
+                    unknown.push(format!("{name}: {kind}"));
+                }
+            }
+        }
+        assert!(checked >= 55, "only {checked} kinds were checked");
+        assert_eq!(unknown, Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_declaration_naming_a_kind_its_grammar_does_not_emit_is_mapped_to_one_it_does() {
+        for (language, declared, expected) in [
+            ("nix", "comment", vec!["line_comment", "block_comment", "doc_comment"]),
+            ("csharp", "comment", vec!["comment", "documentation_comment"]),
+            ("julia", "comment", vec!["line_comment", "block_comment"]),
+            ("kotlin", "block_comment", vec!["multiline_comment"]),
+            ("zig", "line_comment", vec!["comment"]),
+            ("rust", "line_comment", vec!["line_comment"]),
+        ] {
+            assert_eq!(
+                current_node_kinds(language, &[declared.to_string()]),
+                expected,
+                "{language}"
+            );
+            let grammar = tree_sitter_language_pack::get_language(language).expect("built-in grammar");
+            for kind in expected {
+                assert!(emits(&grammar, kind), "{language} does not emit {kind}");
+            }
+        }
     }
 
     #[test]
