@@ -14,7 +14,6 @@ name = "uncomment"
 version = "3.12.3"
 authors = ["Na'aman Hirschfeld <nhirschfeld@gmail.com>"]
 description = "Fast, AST-accurate comment removal and tag-comment linting for 300+ languages, built on tree-sitter"
-homepage = "https://github.com/polylint/uncomment"
 edition = "2024"
 rust-version = "1.99"
 categories = ["command-line-utilities", "development-tools"]
