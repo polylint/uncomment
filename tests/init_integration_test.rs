@@ -761,3 +761,45 @@ fn test_comprehensive_config_repositories() {
 
     println!("✅ Repository URLs test passed");
 }
+
+/// The comprehensive template once listed markup node kinds as comments, so a run deleted the code.
+#[test]
+fn a_run_with_the_comprehensive_config_removes_only_comments_from_markup() {
+    let current = TempDir::new().unwrap();
+    let output = Command::new(get_binary_path())
+        .args(["init", "--comprehensive"])
+        .current_dir(current.path())
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let config = fs::read_to_string(current.path().join(".uncomment.toml")).unwrap();
+
+    let vue_kinds = "name = \"Vue\"\nextensions = [\".vue\"]\ncomment_nodes = [\"comment\"";
+    let svelte_kinds = "name = \"Svelte\"\nextensions = [\".svelte\"]\ncomment_nodes = [\"comment\"";
+    assert!(config.contains(vue_kinds) && config.contains(svelte_kinds));
+    let written_before = config
+        .replace(vue_kinds, &format!("{vue_kinds}, \"template_element\""))
+        .replace(svelte_kinds, &format!("{svelte_kinds}, \"text\""));
+
+    for config in [config, written_before] {
+        let project = TempDir::new().unwrap();
+        fs::write(project.path().join(".uncomment.toml"), config).unwrap();
+        let vue = project.path().join("a.vue");
+        let svelte = project.path().join("b.svelte");
+        fs::write(&vue, "<template>\n  <p>hello</p>\n  <!-- c -->\n</template>\n").unwrap();
+        fs::write(&svelte, "<p>hello<!-- c -->world</p>\n").unwrap();
+
+        let status = Command::new(get_binary_path())
+            .args(["a.vue", "b.svelte"])
+            .current_dir(project.path())
+            .output()
+            .unwrap()
+            .status;
+        assert!(status.success());
+        assert_eq!(
+            fs::read_to_string(&vue).unwrap(),
+            "<template>\n  <p>hello</p>\n</template>\n"
+        );
+        assert_eq!(fs::read_to_string(&svelte).unwrap(), "<p>helloworld</p>\n");
+    }
+}

@@ -46,7 +46,7 @@ checks that a TODO or FIXME still points at a live issue key instead of quietly 
 - **Smart preservation** — keeps TODO/FIXME, docs, and language-specific linting directives by default
 - **Tag-comment linting** — `uncomment lint` checks TODO/FIXME/HACK/XXX for a canonical form and a real issue key, with `--fix` and a baseline for adopting it on an existing codebase
 - **Gate-ready** — `--check` and `lint` both exit non-zero on a violation, scoped to a whole tree, `--changed-only`/`--changed-lines` against a base ref, or `--staged`
-- **306 languages** — powered by [tree-sitter-language-pack](https://github.com/kreuzberg-dev/tree-sitter-language-pack), every grammar compiled into the binary
+- **306 languages** — powered by [tree-sitter-language-pack](https://github.com/kreuzberg-dev/tree-sitter-language-pack), the 55 built-in ones compiled into the binary
 - **Parallel** — multi-threaded processing that scales across cores
 - **Safe** — dry-run mode with line-by-line diffs previews every change before you write
 - **Configurable** — hierarchical TOML config with a smart `init` command
@@ -202,8 +202,8 @@ separates two tokens (`int/* c */x`), and its edit then writes a space.
 ## Supported Languages
 
 uncomment ships with 55 built-in language configurations and can process any of the **306 languages**
-in [tree-sitter-language-pack](https://github.com/kreuzberg-dev/tree-sitter-language-pack) — every
-grammar is compiled into the binary, so nothing is downloaded, built or cached at runtime, and any
+in [tree-sitter-language-pack](https://github.com/kreuzberg-dev/tree-sitter-language-pack) — the
+built-in grammars are compiled into the binary, so nothing is downloaded for them at runtime, and any other
 language can be added via configuration.
 
 <details>

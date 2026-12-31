@@ -203,19 +203,19 @@ traverse_git_repos = false
 [languages.vue]
 name = "Vue"
 extensions = [".vue"]
-comment_nodes = ["comment", "template_element"]
+comment_nodes = ["comment"]
 preserve_patterns = ["eslint-", "prettier-", "vue-", "@vue/"]
 
 [languages.svelte]
 name = "Svelte"
 extensions = [".svelte"]
-comment_nodes = ["comment", "text"]
+comment_nodes = ["comment"]
 preserve_patterns = ["eslint-", "prettier-", "svelte-"]
 
 [languages.astro]
 name = "Astro"
 extensions = [".astro"]
-comment_nodes = ["comment", "frontmatter"]
+comment_nodes = ["comment"]
 preserve_patterns = ["astro-", "eslint-"]
 
 [languages.swift]
@@ -377,7 +377,7 @@ preserve_patterns = ["@Suppress", "ktlint:"]
 [languages.dart]
 name = "Dart"
 extensions = [".dart"]
-comment_nodes = ["comment"]
+comment_nodes = ["comment", "documentation_comment"]
 preserve_patterns = ["ignore:", "ignore_for_file:"]
 
 # Systems Programming
@@ -1282,7 +1282,7 @@ preserve_patterns = ["@Suppress", "ktlint:"]"#,
             r#"[languages.dart]
 name = "Dart"
 extensions = [".dart"]
-comment_nodes = ["comment"]
+comment_nodes = ["comment", "documentation_comment"]
 preserve_patterns = ["ignore:", "ignore_for_file:"]"#,
         );
 

@@ -284,10 +284,13 @@ fn current_node_kinds(tslp_name: &str, declared: &[String]) -> Vec<String> {
     for kind in declared {
         let current: &[&str] = match (tslp_name, kind.as_str()) {
             ("nix", "comment") => &["line_comment", "block_comment", "doc_comment"],
-            ("csharp", "comment") => &["comment", "documentation_comment"],
+            ("csharp" | "dart", "comment") => &["comment", "documentation_comment"],
             ("julia", "comment") => &["line_comment", "block_comment"],
             ("kotlin", "block_comment") => &["multiline_comment"],
             ("zig", "line_comment" | "doc_comment") => &["comment"],
+            // Markup and code, not comments: `init --comprehensive` used to list them, and a run then
+            // deleted the whole template, every piece of text or the frontmatter.
+            ("vue", "template_element") | ("svelte", "text") | ("astro", "frontmatter") => &[],
             (_, kind) => &[kind],
         };
         for kind in current {
@@ -357,7 +360,7 @@ mod tests {
         let mut checked = 0;
         for (name, config) in registry.get_all_languages() {
             let grammar = tree_sitter_language_pack::get_language(&config.tslp_name).expect("built-in grammar");
-            for kind in &config.comment_types {
+            for kind in config.comment_types.iter().chain(&config.doc_comment_types) {
                 checked += 1;
                 if !emits(&grammar, kind) {
                     unknown.push(format!("{name}: {kind}"));
@@ -373,6 +376,9 @@ mod tests {
         for (language, declared, expected) in [
             ("nix", "comment", vec!["line_comment", "block_comment", "doc_comment"]),
             ("csharp", "comment", vec!["comment", "documentation_comment"]),
+            ("dart", "comment", vec!["comment", "documentation_comment"]),
+            ("vue", "template_element", vec![]),
+            ("svelte", "text", vec![]),
             ("julia", "comment", vec!["line_comment", "block_comment"]),
             ("kotlin", "block_comment", vec!["multiline_comment"]),
             ("zig", "line_comment", vec!["comment"]),

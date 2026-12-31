@@ -10,6 +10,8 @@ use crate::languages::config::{CommentSyntaxResolution, LanguageConfig};
 pub(super) enum CommentRole {
     /// Whitespace: a space may take its place wherever two tokens would merge.
     Whitespace,
+    /// Whitespace, or a line break when the comment spans lines, which can end a statement there.
+    WhitespaceOrNewline,
     /// A token boundary that is not whitespace. A space in a CSS selector is the descendant
     /// combinator, so one is only written where two names would merge.
     Boundary,
@@ -19,8 +21,14 @@ pub(super) enum CommentRole {
 
 impl CommentRole {
     pub(super) fn of(language: &LanguageConfig) -> Self {
-        if matches!(language.tslp_name.as_str(), "css" | "scss" | "less") {
-            return Self::Boundary;
+        match language.tslp_name.as_str() {
+            "css" | "scss" | "less" => return Self::Boundary,
+            "go" | "javascript" | "kotlin" | "swift" | "tsx" | "typescript" => return Self::WhitespaceOrNewline,
+            // Templates and markup a configuration can declare, whose delimiters are not known here.
+            "angular" | "astro" | "blade" | "eex" | "embeddedtemplate" | "glimmer" | "handlebars" | "heex" | "helm"
+            | "htmldjango" | "htmlmustache" | "hygen_template" | "jinja2" | "jjtemplate" | "liquid" | "razor"
+            | "templ" | "twig" | "vento" => return Self::Nothing,
+            _ => {}
         }
         let CommentSyntaxResolution::Resolved(syntax) = language.resolve_comment_syntax() else {
             return Self::Whitespace;
@@ -35,9 +43,11 @@ impl CommentRole {
 /// The text that has to replace each of `ranges`, which must be ascending by start.
 ///
 /// Ranges that touch or overlap leave one gap between them, so they are judged together and only the
-/// last one of such a run carries the space.
+/// last one of such a run carries the space. A range that does not lie on character boundaries of
+/// `content` gets nothing.
 pub(super) fn separators(content: &str, ranges: &[(usize, usize)], role: CommentRole) -> Vec<&'static str> {
     let mut separators = vec![""; ranges.len()];
+    let is_code = |c: char| !c.is_whitespace();
     let mut index = 0;
     while index < ranges.len() {
         let (start, mut end) = ranges[index];
@@ -45,32 +55,48 @@ pub(super) fn separators(content: &str, ranges: &[(usize, usize)], role: Comment
             index += 1;
             end = end.max(ranges[index].1);
         }
-        if would_merge(content, start, end, role) {
-            separators[index] = " ";
+        let gap = (content.get(..start), content.get(end..));
+        if let (Some(before), Some(after)) = gap {
+            let breaks_line = role == CommentRole::WhitespaceOrNewline && content[start..end].contains('\n');
+            if breaks_line && before.ends_with(is_code) && after.starts_with(is_code) {
+                separators[index] = "\n";
+            } else if would_merge(before, after, role) {
+                separators[index] = " ";
+            }
         }
         index += 1;
     }
     separators
 }
 
-/// Whether the characters on either side of `[start, end)` could form one token once adjacent.
+/// Whether the end of `before` and the start of `after` could form one token once adjacent.
 ///
 /// Errs towards `true`: a needless space is cosmetic, a merged token changes the program.
-fn would_merge(content: &str, start: usize, end: usize, role: CommentRole) -> bool {
-    let (Some(before), Some(after)) = (content[..start].chars().next_back(), content[end..].chars().next()) else {
+fn would_merge(before: &str, rest: &str, role: CommentRole) -> bool {
+    let (Some(before), Some(after)) = (before.chars().next_back(), rest.chars().next()) else {
         return false;
     };
     // A quote joins a neighbouring word as a literal's prefix or suffix (`L"x"`, `"x"s`), and another
     // quote as an escaped one (SQL's `'a''b'`).
     let is_name = |c: char| c.is_alphanumeric() || matches!(c, '_' | '$' | '-' | '"' | '\'' | '`');
     let is_operator = |c: char| "+-*/%<>=!&|^~?:.@#$\\".contains(c);
+    // Lua's `[[` opens a long string.
+    let is_bracket_pair = before == '[' && after == '[';
     let splits_number = (before.is_ascii_digit() && after == '.') || (before == '.' && after.is_ascii_digit());
 
     match role {
         CommentRole::Nothing => false,
-        CommentRole::Boundary => is_name(before) && is_name(after),
-        CommentRole::Whitespace => {
-            (is_name(before) && is_name(after)) || (is_operator(before) && is_operator(after)) || splits_number
+        // `0` and `.5` are two values, but the `.b` of `h1.b` is a class; `and(` is a function.
+        CommentRole::Boundary => {
+            let joins_fraction =
+                before.is_ascii_digit() && after == '.' && rest[1..].starts_with(|c: char| c.is_ascii_digit());
+            (is_name(before) && (is_name(after) || after == '(')) || joins_fraction
+        }
+        CommentRole::Whitespace | CommentRole::WhitespaceOrNewline => {
+            (is_name(before) && is_name(after))
+                || (is_operator(before) && is_operator(after))
+                || splits_number
+                || is_bracket_pair
         }
     }
 }

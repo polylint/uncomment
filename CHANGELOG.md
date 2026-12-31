@@ -24,8 +24,10 @@ This changelog is generated from git tags and commit history.
 - Removing a comment no longer merges the tokens around it: `int/* c */x` becomes `int x`, not `intx` (#173).
 - Kotlin block comments, Julia block comments and all Zig comments are removed. Their node kinds did not match
   the grammars, so they were left in place without a word.
-- The `init` templates name the node kinds the Kotlin, Zig, Julia, Nix and C# grammars emit, and a configuration
-  written by an earlier version is mapped onto them.
+- A configuration from `uncomment init --comprehensive` no longer deletes the `<template>` of Vue files, the text of
+  Svelte files or the frontmatter of Astro files. It listed them as comments; existing configurations are safe too.
+- The `init` templates name the node kinds the Kotlin, Zig, Julia, Nix, C# and Dart grammars emit, and a
+  configuration written by an earlier version is mapped onto them.
 
 ## [v3.12.3] - 2026-12-21
 
