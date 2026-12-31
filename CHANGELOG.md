@@ -6,6 +6,25 @@ This changelog is generated from git tags and commit history.
 
 ## [Unreleased]
 
+### Added
+
+- `Processor::removal_edits` turns the removals `Processor::plan_removals` reports into edits. Hosts should apply
+  these instead of deleting the ranges, so they get the token separation below.
+
+### Changed
+
+- Upgrade dependencies: tree-sitter-language-pack 2.4, jsonschema 0.68, saphyr 0.5, adm-zip 0.7 and the rest of
+  the lockfile. The built-in languages are still compiled into the binary. A language declared in `[languages]`
+  that is not built in downloads its grammar on first use, and the pack no longer has those for Intel macOS.
+
+### Fixed
+
+- Removing a comment no longer merges the tokens around it: `int/* c */x` becomes `int x`, not `intx` (#173).
+- Kotlin block comments, Julia block comments and all Zig comments are removed. Their node kinds did not match
+  the grammars, so they were left in place without a word.
+- The `init` templates name the node kinds the Kotlin, Zig, Julia, Nix and C# grammars emit, and a configuration
+  written by an earlier version is mapped onto them.
+
 ## [v3.12.3] - 2026-12-21
 
 ### Changed

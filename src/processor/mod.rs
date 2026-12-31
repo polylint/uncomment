@@ -1,5 +1,9 @@
+mod separator;
+
+use self::separator::{CommentRole, separators};
 use crate::ast::visitor::{CommentInfo, CommentVisitor, VisitDecision};
 use crate::config::{ConfigManager, ResolvedConfig};
+use crate::edit::Edit;
 use crate::languages::config::CommentSyntaxResolution;
 use crate::languages::registry::LanguageRegistry;
 use crate::rules::preservation::PreservationRule;
@@ -176,7 +180,12 @@ impl Processor {
 
         let important_removals = detect_important_removals(&comments_to_remove, content);
 
-        let (output, removed_ranges) = self.remove_comments_from_content(content, &comments_to_remove, &marker_ranges);
+        let (output, removed_ranges) = self.remove_comments_from_content(
+            content,
+            &comments_to_remove,
+            &marker_ranges,
+            CommentRole::of(language_config),
+        );
 
         Ok(ProcessOutcome {
             content: output,
@@ -239,12 +248,14 @@ impl Processor {
     /// Cut `comments_to_remove` from `content`, and additionally excise
     /// `marker_ranges` — spans of redundant `~keep` text inside comments that are
     /// otherwise preserved. Returns the new content and the byte ranges dropped
-    /// from the original, which the diff renderer replays.
+    /// from the original, which the diff renderer replays. A space takes a comment's
+    /// place where the tokens around it would otherwise merge.
     fn remove_comments_from_content(
         &self,
         content: &str,
         comments_to_remove: &[&CommentInfo],
         marker_ranges: &[(usize, usize)],
+        role: CommentRole,
     ) -> (String, Vec<(usize, usize)>) {
         if comments_to_remove.is_empty() && marker_ranges.is_empty() {
             return (content.to_string(), Vec::new());
@@ -276,24 +287,30 @@ impl Processor {
             }
         }
 
+        removal_ranges.sort_unstable();
+        let separators = separators(content, &removal_ranges, role);
+        let mut cuts: Vec<((usize, usize), &str)> = removal_ranges.into_iter().zip(separators).collect();
+
         // Marker spans are excised verbatim — never widened to the whole line,
         // because the comment around them is being kept.
-        removal_ranges.extend_from_slice(marker_ranges);
-        removal_ranges.sort_unstable();
-        removal_ranges.dedup();
+        cuts.extend(marker_ranges.iter().map(|&range| (range, "")));
+        cuts.sort_unstable();
 
         let mut output = String::with_capacity(content.len());
         let mut cursor = 0;
-        for (start, end) in &removal_ranges {
-            let start = cursor.max(*start);
+        for &((start, end), separator) in &cuts {
+            let start = cursor.max(start);
             if cursor < start {
                 output.push_str(&content[cursor..start]);
             }
-            cursor = *end;
+            output.push_str(separator);
+            cursor = end;
         }
         if cursor < content.len() {
             output.push_str(&content[cursor..]);
         }
+        let mut removal_ranges: Vec<(usize, usize)> = cuts.into_iter().map(|(range, _)| range).collect();
+        removal_ranges.dedup();
         (output, removal_ranges)
     }
 
@@ -395,6 +412,34 @@ impl Processor {
             })
             .collect();
         Ok(removals)
+    }
+
+    /// The edits that carry out `removals`, one per removal and in the same order.
+    ///
+    /// Prefer this over deleting [`Removal::remove_start`]`..`[`Removal::remove_end`]: a comment can
+    /// be all that separates two tokens (`int/* c */x`), and its edit then writes a space.
+    ///
+    /// `removals` comes from [`Self::plan_removals`] on the same `content` and `path`, whole or
+    /// filtered, in its original order.
+    ///
+    /// # Errors
+    ///
+    /// Fails when `path` maps to no known language.
+    pub fn removal_edits(&self, content: &str, path: &Path, removals: &[Removal]) -> Result<Vec<Edit>> {
+        let language_config = self
+            .registry
+            .detect_language_arc(path)
+            .with_context(|| format!("Unsupported file type: {}", path.display()))?;
+        let ranges: Vec<(usize, usize)> = removals
+            .iter()
+            .map(|removal| (removal.remove_start, removal.remove_end))
+            .collect();
+        let separators = separators(content, &ranges, CommentRole::of(&language_config));
+        Ok(ranges
+            .into_iter()
+            .zip(separators)
+            .map(|((start, end), separator)| Edit::new(start, end, separator))
+            .collect())
     }
 
     /// Every comment in `content`, kept and removed alike, with why — the read-only
@@ -941,9 +986,10 @@ impl OutputWriter {
 
     /// Render a unified-style diff of the removed comments.
     ///
-    /// Because `uncomment` only ever deletes, each original line's post-state is
-    /// that line with its overlapping deleted byte ranges cut out — so the diff is
-    /// derived exactly from [`ProcessedFile::removed_ranges`] with no guessing about
+    /// Because `uncomment` only ever deletes, bar the space that keeps two tokens
+    /// apart, each original line's post-state is that line with its overlapping
+    /// deleted byte ranges cut out — so the diff is derived exactly from
+    /// [`ProcessedFile::removed_ranges`] with no guessing about
     /// line alignment (the failure mode of a naive index-by-index compare).
     fn show_diff(&self, processed_file: &ProcessedFile) {
         use crate::ui;
@@ -951,6 +997,7 @@ impl OutputWriter {
 
         let content = &processed_file.original_content;
         let merged = merge_ranges(&processed_file.removed_ranges);
+        let separated = separated_cuts(content, &processed_file.processed_content, &merged);
 
         let mut records: Vec<DiffLine> = Vec::new();
         let mut offset = 0usize;
@@ -960,7 +1007,7 @@ impl OutputWriter {
             offset = line_full_end;
             let text_end = line_full_end - usize::from(raw.ends_with('\n'));
             let text = &content[line_start..text_end];
-            let remaining = cut_ranges(content, line_start, text_end, &merged);
+            let remaining = cut_ranges(content, line_start, text_end, &merged, &separated);
 
             let kind = if remaining == text {
                 DiffKind::Context
@@ -1053,8 +1100,26 @@ fn merge_ranges(ranges: &[(usize, usize)]) -> Vec<(usize, usize)> {
     merged
 }
 
-/// Return `content[from..to]` with any bytes covered by `merged` ranges removed.
-fn cut_ranges(content: &str, from: usize, to: usize, merged: &[(usize, usize)]) -> String {
+/// The ends of the `merged` ranges that `processed` replaced with a space instead of nothing.
+///
+/// Unambiguous, because a space is only ever written in front of a character that is not whitespace.
+fn separated_cuts(content: &str, processed: &str, merged: &[(usize, usize)]) -> Vec<usize> {
+    let mut separated = Vec::new();
+    let mut removed = 0;
+    for &(start, end) in merged {
+        let position = start - removed + separated.len();
+        removed += end - start;
+        if processed.as_bytes().get(position) == Some(&b' ') && content.as_bytes().get(end).is_some_and(|&b| b != b' ')
+        {
+            separated.push(end);
+        }
+    }
+    separated
+}
+
+/// Return `content[from..to]` with any bytes covered by `merged` ranges removed, and a space after
+/// each range whose end is in `separated`.
+fn cut_ranges(content: &str, from: usize, to: usize, merged: &[(usize, usize)], separated: &[usize]) -> String {
     let mut out = String::new();
     let mut cursor = from;
     for &(start, end) in merged {
@@ -1065,6 +1130,9 @@ fn cut_ranges(content: &str, from: usize, to: usize, merged: &[(usize, usize)]) 
         let end = end.min(to);
         if cursor < start {
             out.push_str(&content[cursor..start]);
+        }
+        if separated.contains(&end) {
+            out.push(' ');
         }
         cursor = cursor.max(end);
     }

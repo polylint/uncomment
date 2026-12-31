@@ -194,6 +194,9 @@ through `uncomment::tree_sitter` so both sides use the same tree-sitter version.
 let removals = processor.plan_removals_with(content, path, &config, |_language, _parser| Some(tree))?;
 ```
 
+Turn removals into edits with `Processor::removal_edits` rather than deleting their ranges: a comment can be all that
+separates two tokens (`int/* c */x`), and its edit then writes a space.
+
 </details>
 
 ## Supported Languages
@@ -550,8 +553,8 @@ remove_docs = false
 <details>
 <summary><b>Adding a language via configuration</b></summary>
 
-Any of the 306 tree-sitter-language-pack languages works. The grammar is already in the binary, so
-there is no grammar to fetch or build. The grammar is looked up by the `name` field lowercased — not
+Any of the 306 tree-sitter-language-pack languages works. The grammars of the built-in languages are in the
+binary; any other one is downloaded on first use, for which the pack has no Intel macOS build. The grammar is looked up by the `name` field lowercased — not
 by the section key — so `name` has to be the pack's own name for the language, or the name of a
 built-in you are overriding. A `name` that matches neither is reported on stderr rather than
 silently ignored:
