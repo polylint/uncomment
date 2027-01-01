@@ -174,47 +174,47 @@ importers:
         version: 8.2.3
     optionalDependencies:
       '@polylint/uncomment-darwin-arm64':
-        specifier: 3.12.3
-        version: 3.12.3
+        specifier: 3.13.0
+        version: 3.13.0
       '@polylint/uncomment-darwin-x64':
-        specifier: 3.12.3
-        version: 3.12.3
+        specifier: 3.13.0
+        version: 3.13.0
       '@polylint/uncomment-linux-arm64-gnu':
-        specifier: 3.12.3
-        version: 3.12.3
+        specifier: 3.13.0
+        version: 3.13.0
       '@polylint/uncomment-linux-x64-gnu':
-        specifier: 3.12.3
-        version: 3.12.3
+        specifier: 3.13.0
+        version: 3.13.0
       '@polylint/uncomment-win32-x64':
-        specifier: 3.12.3
-        version: 3.12.3
+        specifier: 3.13.0
+        version: 3.13.0
 
 packages:
 
-  '@polylint/uncomment-darwin-arm64@3.12.3':
-    resolution: {integrity: sha512-DCcgsp6VB7DURlA+WSS2RMX3lbBWpeHUJhwnf3X53Opyz7s4Z4bsBU7JEntLM0HUW0o9pE03zxgSe0de0gllwg==}
+  '@polylint/uncomment-darwin-arm64@3.13.0':
+    resolution: {integrity: sha512-Ph2O5atOlDX4gRgPhF9oWHNjXCUWlHT0ngXxK6W71WagxP1xTYquIF14cSYWwuXuq+v4ZceP/y3GTd7Q5feT4g==}
     cpu: [arm64]
     os: [darwin]
 
-  '@polylint/uncomment-darwin-x64@3.12.3':
-    resolution: {integrity: sha512-l2hEJehXUu0+hPz2c3+KeREWJDauxCIUJDZhIAolRn+z3mqyMUPGsknfQ38gRxh3WmV0D+zrqsyqPwJoU8MTnQ==}
+  '@polylint/uncomment-darwin-x64@3.13.0':
+    resolution: {integrity: sha512-uHG27n7gfLRRNIGP1E2IbaR5mK9iRjHbEaErKvnjgJL7T/PDEeKhoxG/u2RG0eqV3bnH5W81cClxcaGi57Q+ww==}
     cpu: [x64]
     os: [darwin]
 
-  '@polylint/uncomment-linux-arm64-gnu@3.12.3':
-    resolution: {integrity: sha512-c9mARxSeNLNWnyxnTHHkYLcmvXbyaBQ7kvqS/gweYlqlCgsV8c1fHArnsqftMkP81lWhBJDtyNu+mRF/BFUPgg==}
+  '@polylint/uncomment-linux-arm64-gnu@3.13.0':
+    resolution: {integrity: sha512-LjAslp0osObI4hAvZueBUgfKCYi/BgACm7+l2Mdhl5hmeuEF35yELbRwS3AZYrjpRB/6hvdYGzSwkiIvWEWs/A==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@polylint/uncomment-linux-x64-gnu@3.12.3':
-    resolution: {integrity: sha512-gn8KxURJ/QQ4OWdNRxk1VpfXw5EeNNLOt7Tritae5ZoDkNQhQAqgNoJ/t/eXL3IwleL0mtxNqIdeo0FLAoqOQg==}
+  '@polylint/uncomment-linux-x64-gnu@3.13.0':
+    resolution: {integrity: sha512-80/pTRa74L10fGe+gP/3EDiKHinatMsia+EOZ/dfLBHS7PtscdvvGMWZbjC1r7OJ4DebKx1sssIqDuTKjO6Hvg==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@polylint/uncomment-win32-x64@3.12.3':
-    resolution: {integrity: sha512-dhQaomRyqgcjVSK8+sLoinGOMpi+tRFbIKMWj5oE2PzZ1t8ia1uk8nyOH+i1s+ObZvls9OG4LcpnuyPdb4a+dg==}
+  '@polylint/uncomment-win32-x64@3.13.0':
+    resolution: {integrity: sha512-/8m/TtZwxtvkg1qpaShrRZl2Umu/1Uyn2qckJaMHz1XWKuTErEt/mhO1OqLeSdgiwngRycXIHkqTlCYUB+GYbg==}
     cpu: [x64]
     os: [win32]
 
@@ -228,19 +228,19 @@ packages:
 
 snapshots:
 
-  '@polylint/uncomment-darwin-arm64@3.12.3':
+  '@polylint/uncomment-darwin-arm64@3.13.0':
     optional: true
 
-  '@polylint/uncomment-darwin-x64@3.12.3':
+  '@polylint/uncomment-darwin-x64@3.13.0':
     optional: true
 
-  '@polylint/uncomment-linux-arm64-gnu@3.12.3':
+  '@polylint/uncomment-linux-arm64-gnu@3.13.0':
     optional: true
 
-  '@polylint/uncomment-linux-x64-gnu@3.12.3':
+  '@polylint/uncomment-linux-x64-gnu@3.13.0':
     optional: true
 
-  '@polylint/uncomment-win32-x64@3.12.3':
+  '@polylint/uncomment-win32-x64@3.13.0':
     optional: true
 
   adm-zip@0.7.2: {}
