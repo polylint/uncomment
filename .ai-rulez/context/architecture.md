@@ -38,8 +38,8 @@ uncomment is a Rust CLI tool for AST-based comment removal from source code, dis
 - `paths.rs` — Lexical path helpers shared by config resolution and the inventory commands
 - `ui.rs` — Terminal presentation: colors, symbols, structured output
 
-Tree-sitter grammars are compiled into the binary by `tree-sitter-language-pack`; there is no
-grammar loader and nothing is fetched at runtime.
+The built-in languages' tree-sitter grammars are compiled into the binary by
+`tree-sitter-language-pack`, which downloads the grammar of any other declared language on first use.
 
 ### Distribution
 
@@ -71,4 +71,4 @@ grammar loader and nothing is fetched at runtime.
 ### Build Artifacts
 
 - `target/` — Cargo build output (gitignored)
-- Tree-sitter grammars are compiled into the binary; no runtime grammar cache exists.
+- Built-in grammars are compiled into the binary; only downloaded ones are cached, by the language pack.

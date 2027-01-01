@@ -11,9 +11,10 @@ x-ai-rulez:
 ## Grammar Management
 
 Every grammar comes from the `tree-sitter-language-pack` crate, resolved at runtime by
-`tree_sitter_language_pack::get_language(&language_config.tslp_name)`. There is no grammar
-compilation, no git or local grammar source, no `~/.cache` and no shared-library loading —
-so a language uncomment does not already know is a _registration_ problem, never a build one.
+`tree_sitter_language_pack::get_language(&language_config.tslp_name)`. Built-in languages are
+compiled in through `TSLP_LANGUAGES` in `.cargo/config.toml`; the pack downloads any other grammar it
+knows into its cache directory on first use. uncomment itself has no grammar loader, so a language it
+does not already know is a _registration_ problem, never a build one.
 
 ### Adding a built-in language
 

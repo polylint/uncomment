@@ -3,9 +3,9 @@
 # downloading a prebuilt bundle into the platform cache dir (`~/Library/Caches/tree-sitter-language-
 # pack` on macOS, `~/.cache/tree-sitter-language-pack` on Linux) and `dlopen`ing it on first use.
 #
-# README.md and .ai-rulez/ document the opposite invariant — every grammar compiled into the binary,
-# nothing fetched, built or cached at runtime — and the rest of the tool is built on it: no grammar
-# loader, no network access, a self-contained release asset. `TSLP_LANGUAGES` (every language this
+# README.md and .ai-rulez/ document the opposite for the built-in languages — their grammars compiled
+# into the binary, nothing fetched for them at runtime — and the rest of the tool is built on it: no
+# grammar loader, a self-contained release asset. `TSLP_LANGUAGES` (every language this
 # registry names — see `LanguageRegistry::register_default_languages`) plus `TSLP_LINK_MODE=static`
 # is what actually makes that true, for `cargo build`, `cargo test`, `cargo install` and CI alike:
 # config discovery starts from wherever `cargo` runs, so this applies to any of them run from a

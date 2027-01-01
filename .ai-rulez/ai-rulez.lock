@@ -4,7 +4,7 @@
 version = 1
 ai_rulez_version = '5.21.0'
 scope = 'all'
-tree = 'sha256:95a4253a07c29b7abfc7b604711a6ede6f56eac35dadd22a3f6a3ce4f4ca3cc6'
+tree = 'sha256:d03eee5d64ccef15150cc8eb161c54762af42868f9f9822fb07575c9fafb4852'
 
 [[served]]
 name = 'build'
@@ -148,7 +148,7 @@ digest = 'sha256:6e41ae4ac949913d19fe0a5d21b4a43a99223bfb1377c82ab2011c06332d6bb
 kind = 'context'
 id = 'architecture'
 path = 'context/architecture.md'
-digest = 'sha256:520a3bf0c85c7cd74163f47c12ad3e1656699cc891f237aa24333fba944a19e3'
+digest = 'sha256:bf12865e4884f76b11185177f6c2c2eed78de7eda887a54abc3defc35b04b373'
 
 [[item]]
 kind = 'context'
@@ -172,13 +172,13 @@ digest = 'sha256:051fda25a1566603b75446c21df716c3810e6aa2cf313f8f4f81f12d51420b7
 kind = 'rule'
 id = 'cross-platform-distribution'
 path = 'rules/cross-platform-distribution.md'
-digest = 'sha256:0901e0e41d16693caca0d5f593de2efc25556b845e445befdc538d56a2f979df'
+digest = 'sha256:ddb4e1ec9f69d522d6b5c4a18387fb4f461362ae3f3d5d125323c87a92e1afb9'
 
 [[item]]
 kind = 'rule'
 id = 'grammar-management'
 path = 'rules/grammar-management.md'
-digest = 'sha256:4bdedfc7f738c58a3e9cce936a0a7be81c1e0873a547805ec4731056173dc4c0'
+digest = 'sha256:0bcfbd7c9447965f5b154503a0c27c5e43de9268064bb7e1e2adde2e414f8114'
 
 [[item]]
 kind = 'rule'
